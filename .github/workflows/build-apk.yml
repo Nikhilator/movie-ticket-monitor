@@ -15,10 +15,10 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -26,6 +26,18 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          # ubuntu-latest currently provides cmdline-tools 20.0. Pinning this
+          # prevents v3 from downloading its older 16.0 default and failing
+          # while refreshing the remote license repository.
+          cmdline-tools-version: '20.0'
+          accept-android-sdk-licenses: false
+          packages: ''
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
 
       - name: Generate Gradle wrapper when missing
         working-directory: android
@@ -33,10 +45,6 @@ jobs:
         run: |
           set -euo pipefail
           if [[ ! -x ./gradlew || ! -f gradle/wrapper/gradle-wrapper.jar ]]; then
-            if ! command -v gradle >/dev/null 2>&1; then
-              sudo apt-get update
-              sudo apt-get install --yes gradle
-            fi
             gradle wrapper --gradle-version 8.9 --distribution-type bin
           fi
 
