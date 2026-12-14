@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import logging
-from dataclasses import asdict
 from datetime import date, time
+import unicodedata
 from urllib.parse import urlencode
 
 import httpx
@@ -13,6 +13,20 @@ from .config import Settings
 from .models import AlertEvent
 
 LOGGER = logging.getLogger(__name__)
+
+
+def safe_header_value(value: object, fallback: str = "Ticket monitor") -> str:
+    """Return an ASCII-safe HTTP header value.
+
+    httpx intentionally encodes header strings as ASCII. Movie/theatre names and
+    the test title may contain Unicode punctuation or local-language characters,
+    so those values must be normalized before being sent as ntfy headers. The
+    notification body remains UTF-8 and keeps the original text.
+    """
+
+    normalized = unicodedata.normalize("NFKD", str(value))
+    result = normalized.encode("ascii", "ignore").decode("ascii").strip()
+    return result or fallback
 
 
 def companion_uri(platform: str, direct: str | None, fallback: str, label: str = "") -> str:
@@ -91,15 +105,15 @@ class NtfyClient:
         if not self.topic:
             raise RuntimeError("NTFY_TOPIC is not configured")
         headers = {
-            "Title": title,
+            "Title": safe_header_value(title),
             "Priority": "5",
-            "Tags": tags,
-            "Actions": f"view,{action_label},{action_uri}",
-            "Click": action_uri,
+            "Tags": safe_header_value(tags, "ticket"),
+            "Actions": safe_header_value(f"view,{action_label},{action_uri}"),
+            "Click": safe_header_value(action_uri),
             "Content-Type": "text/plain; charset=utf-8",
         }
         if self.access_token:
-            headers["Authorization"] = f"Bearer {self.access_token}"
+            headers["Authorization"] = safe_header_value(f"Bearer {self.access_token}")
         url = f"{self.server_url}/{self.topic}"
         try:
             with httpx.Client(timeout=self.timeout, follow_redirects=True) as client:
