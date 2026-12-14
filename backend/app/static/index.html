@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Local Movie Ticket Monitor</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">LOCAL AVAILABILITY MONITOR</p>
+      <h1>Movie tickets, without the refresh ritual.</h1>
+      <p class="lede">BookMyShow and District watchlists, row-aware diffs, and ntfy alerts. Times are shown in IST.</p>
+    </div>
+    <div class="health" id="health">Checking service…</div>
+  </header>
+
+  <main class="shell">
+    <section class="card form-card">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">NEW WATCH</p>
+          <h2>Tell the monitor what matters</h2>
+        </div>
+        <span class="chip">SQLite-backed</span>
+      </div>
+      <form id="watch-form">
+        <div class="grid two">
+          <label>Platform
+            <select name="platform" required>
+              <option value="bookmyshow">BookMyShow</option>
+              <option value="district">District</option>
+            </select>
+          </label>
+          <label>Label <span class="hint">optional</span>
+            <input name="label" placeholder="Friday IMAX seats">
+          </label>
+        </div>
+        <label>Movie, cinema, or seat-layout URL
+          <input name="source_url" type="url" required placeholder="https://in.bookmyshow.com/...">
+        </label>
+        <div class="grid two">
+          <label>Start date
+            <input name="start_date" type="date" required>
+          </label>
+          <label>End date
+            <input name="end_date" type="date" required>
+          </label>
+        </div>
+        <div class="grid two">
+          <label>Theatres <span class="hint">comma-separated; blank = all</span>
+            <input name="theatres" placeholder="PVR, INOX, theatre ID">
+          </label>
+          <label>Screen / format <span class="hint">comma-separated</span>
+            <input name="screens" placeholder="IMAX, 4DX, Audi 1">
+          </label>
+        </div>
+        <div class="grid four">
+          <label>Earliest time
+            <input name="time_start" type="time">
+          </label>
+          <label>Latest time
+            <input name="time_end" type="time">
+          </label>
+          <label>Exact times <span class="hint">comma-separated</span>
+            <input name="exact_times" placeholder="10:30, 19:00">
+          </label>
+          <label>Rows <span class="hint">A or B-F</span>
+            <input name="rows" placeholder="A, B-F">
+          </label>
+        </div>
+        <div class="grid three">
+          <label>Seat from
+            <input name="seat_min" type="number" min="1" placeholder="any">
+          </label>
+          <label>Seat to
+            <input name="seat_max" type="number" min="1" placeholder="any">
+          </label>
+          <label>Minimum consecutive seats
+            <input name="min_consecutive" type="number" min="1" value="1" required>
+          </label>
+        </div>
+        <div class="form-actions">
+          <button class="primary" type="submit">Add to watchlist</button>
+          <span id="form-message" class="message"></span>
+        </div>
+      </form>
+    </section>
+
+    <section class="section-heading list-heading">
+      <div>
+        <p class="eyebrow">WATCHLIST</p>
+        <h2>Current eyes on the booking pages</h2>
+      </div>
+      <button class="secondary" id="refresh">Refresh</button>
+    </section>
+    <section id="watchlist" class="watchlist"></section>
+
+    <section class="section-heading list-heading">
+      <div>
+        <p class="eyebrow">RECENT EVENTS</p>
+        <h2>What changed</h2>
+      </div>
+    </section>
+    <section id="alerts" class="card events"></section>
+  </main>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

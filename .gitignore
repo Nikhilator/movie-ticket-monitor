@@ -1,0 +1,12 @@
+.env
+data/*.db
+data/*.db-shm
+data/*.db-wal
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties

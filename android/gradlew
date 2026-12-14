@@ -1,0 +1,11 @@
+#!/bin/sh
+
+# Lightweight repository launcher. On a machine with Gradle installed it behaves
+# like ./gradlew; Android Studio can import the same project and use the configured
+# Gradle 8.9 distribution when no system Gradle executable is available.
+set -eu
+if command -v gradle >/dev/null 2>&1; then
+  exec gradle "$@"
+fi
+echo "Gradle is not installed on PATH. Install Gradle 8.9+ or open android/ in Android Studio." >&2
+exit 127

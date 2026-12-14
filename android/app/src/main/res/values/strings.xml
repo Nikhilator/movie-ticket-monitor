@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Ticket Monitor</string>
+    <string name="route_waiting">Waiting for a ticket link…</string>
+    <string name="route_opened">Opening the provider link…</string>
+    <string name="route_fallback">The direct link was not supported; opening the provider page.</string>
+    <string name="route_error">No usable provider link was supplied.</string>
+</resources>
